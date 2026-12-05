@@ -1,4 +1,5 @@
 import pygame
+import math
 from pygame import mixer
 
 class Key():
@@ -14,6 +15,8 @@ class Key():
         if color == 2:
             pygame.draw.circle(surface, self.color2, self.pos, 75)
 
+
+'''
 class Track():
     def __init__(self, x, y, color, key):
         self.pos = (x, y)
@@ -33,7 +36,7 @@ def load(map, keys, surface):
             if data[y][x] == '0':
                 beats.append((lane_centers[x], 0))
     return beats
-
+'''
         
 
 def main ():
@@ -50,7 +53,7 @@ def main ():
             Key(1060, 950, (27, 191, 224), (67, 145, 161), pygame.K_k),
             Key(1260, 950, (14, 201, 105), (60, 150, 104), pygame.K_l)]
     running = True
-    map_beats = load("speed_lvl", keys, screen)
+    # map_beats = load("speed_lvl", keys, screen)
     while running:
 
         for event in pygame.event.get():
@@ -65,10 +68,11 @@ def main ():
             if not k[key.key]:
                 key.draw(screen, 2)
             
+        '''
         for beat in map_beats:
             x, y = beat
             pygame.draw.circle(screen, (200,0,0), (x,y), 50)
-            y += 10
+        '''
         pygame.display.flip()
         dt = clock.tick(12)
         
