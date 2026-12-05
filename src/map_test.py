@@ -1,10 +1,10 @@
 
 
-class Chart_Test():
+class Map_Test():
     def __init__(self):
         self.song_name = 'test'
 
-    def build_chart(self,full_path):
+    def build_map(self,full_path):
 
         ##################################### fill in
         song_length = 8 * 1000

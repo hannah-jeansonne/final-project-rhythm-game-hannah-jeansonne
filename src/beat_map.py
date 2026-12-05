@@ -1,6 +1,6 @@
 import pygame
 import os, sys
-from chart_test import *
+from map_test import *
 
 def invalid(statement):
     print(statement)
@@ -49,22 +49,49 @@ def basic_hold(pos, line, point, length, special = ''):
 
 
 
-update_chart_flag = False
-chart_builder_list = [Chart_Test()]
+update_map_flag = False
+map_builder_list = [Map_Test()]
 
 
-def write_chart(song_name, instance):
+def write_map(song_name, instance):
     path = song_name + '.txt'
 
-    build_method = getattr(instance, instance.__class__.build_chart.__name__)
+    build_method = getattr(instance, instance.__class__.build_map.__name__)
     if build_method:
-        build_method(full_path)
-    print("Chart updated: %s"%song_name)
+        build_method(path)
+    print("Map updated: %s"%song_name)
 
-    if update_chart_flag:
-        for cb in chart_builder_list:
-            write_chart(cb.song_name, cb)
+    if update_map_flag:
+        for cb in map_builder_list:
+            write_map(cb.song_name, cb)
 
-def update_chart():
-    for cb in chart_builder_list:
-        write_chart(cb.song_name, cb)
+def update_map():
+    for cb in map_builder_list:
+        write_map(cb.song_name, cb)
+
+
+def get_map_info(song_name):
+    path = song_name + 'txt'
+    with open(path, "r") as map:
+        lines = map.readlines()
+        first_line = lines[0]
+        first_line.rstrip()
+        first_line = first_line.split(',')
+        song_length = int(first_line[0])
+        song_bpm = int(first_line[1])
+        song_difficulty = int(first_line[2])
+        total_points = int(first_line[3])
+        recommended_fps = int(first_line[4])
+    return song_bpm, song_length, song_difficulty, total_points, recommended_fps
+
+def get_map(song_name):
+    path = song_name + 'txt'
+    request = []
+    with open(path, "r") as map:
+        lines = map.readlines()
+        lines = lines[1:]
+        for line in lines:
+            line.rstrip()
+            data = line.split(',')
+            request.append(data)
+    return request
