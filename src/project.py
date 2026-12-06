@@ -15,6 +15,45 @@ class Key():
         if color == 2:
             pygame.draw.circle(surface, self.color2, self.pos, 75)
 
+class Node():
+    def __init__(self, line, point, given_fps):
+        self.given_fps = given_fps
+        self.judgement_line = judgement_line
+        self.size = 50
+        self.name = 'node'
+        self.y = node_spawning_y_pos
+        self.line = line
+        self.point = point
+
+    def draw(self, screen):
+        if self.line == 1:
+            color = (178, 30, 232)
+            x = 660
+        elif self.line == 2:
+            color = (43, 34, 214)
+            x = 860
+        elif self.line == 3:
+            color = (27, 191, 224)
+            x = 1060
+        elif self.line == 4:
+            color = (14, 201, 105)
+            x = 1260
+        pygame.draw.circle(screen, color, (x, self.y - self.size), self.size)
+
+    def move(self, speed):
+        self.y += (speed*10/self.given_fps)
+
+    def fix_loc(self, loc = None):
+        if loc:
+            self.y = loc
+        else:
+            self.y = self.judgement_line
+
+    def check_border(self):
+        if self.y >= self.judgement_line:
+            return True
+        else:
+            return False
 
 '''
 class Track():
