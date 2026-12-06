@@ -103,30 +103,32 @@ class Hold():
         else:
             return False
 
-def initialize_map(screen, clock, song_name, stage_speed, offset):
-    score = [0]
-    map_info = get_map(song_name)
-    total_points = map_info[1]
-    song_length = map_info[2]
-    song_bpm = map_info[3]
-    game_fps = map_info[4]
-    nodes_on_screen = []
-    holds_on_screen = []
-    beat_lines = []
-    tiles_off_screen = []
+def initialize_map(clock, song_name, offset):
+    map = {'score' : [0],
+    'map_info' : get_map(song_name),
+    'total_points' : map['map_info'[1]],
+    'song_length' : map['map_info'[2]],
+    'song_bpm' : map['map_info'[3]],
+    'game_fps' : map['map_info'[4]],
+    'nodes_on_screen' : [],
+    'holds_on_screen' : [],
+    'beat_lines' : [],
+    'tiles_off_screen' : [],
 
     # verifier = make verifier class to check when notes are hit
-    bar_pos = (1920 // 2, 200 // 4)
-    song_progress = 0
-    song_start_time = -1
+    'bar_pos' : (1920 // 2, 200 // 4),
+    'song_progress' : 0,
+    'song_start_time' : -1}
 
     #distributor = distributor class to distribute nodes
+    return map
     
-def run_map():
-    for tile in nodes_on_screen + holds_on_screen:
+def run_map(screen, map, stage_speed):
+    for tile in map['nodes_on_screen'] + map['holds_on_screen']:
         tile.move(stage_speed)
+        tile.draw(screen)
     
-    for tile in tiles_off_screen:
+    for tile in map['tiles_off_screen']:
         tile.kill()
     
     #guide lines
