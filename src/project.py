@@ -1,6 +1,7 @@
 import pygame
 import math
 from pygame import mixer
+from beat_map import *
 
 class Key():
     def __init__(self, x, y, color1, color2, key):
@@ -102,6 +103,19 @@ class Hold():
         else:
             return False
 
+def run_map(screen, clock, song_name, stage_speed, offset):
+    score = [0]
+    map_info = get_map(song_name)
+    total_points = map_info[1]
+    song_length = map_info[2]
+    song_bpm = map_info[3]
+    game_fps = map_info[4]
+    nodes_on_screen = []
+    holds_on_screen = []
+    beat_lines = []
+    tiles_off_screen = []
+
+    
 
 
 '''
