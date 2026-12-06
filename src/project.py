@@ -103,9 +103,31 @@ class Hold():
         else:
             return False
 
+class BeatLine():
+    def __init__(self, current_beat_time, given_fps, show_beat = False):
+        self.name = 'beat line'
+        self.y = 200
+        self.current_beat_time = current_beat_time
+        self.show_beat = show_beat
+        self.color = (80,80,80)
+        self.width = 2
+        self.given_fps = given_fps
+
+    def draw(self, screen):
+        pygame.draw.line(screen, (230, 230, 255), [0, self.y], [1920, self.y], self.width)
+
+    def move(self, speed):
+        self.y += (speed*10/self.given_fps)
+
+    def check_border(self, beat_lines):
+        if self.y >= 1920:
+            beat_lines.remove(self)
+        else:
+            pass
+
 
 class Distributor():
-    def __init__(self, stage_speed, offset, screen, song_name, song_bpm, request_list, given_fps, beat_line_request = False):
+    def __init__(self, stage_speed, offset, screen, song_bpm, request_list, given_fps, beat_line_request = False):
         self.screen = screen
         self.speed = stage_speed
         self.offset = offset
@@ -156,7 +178,7 @@ class Distributor():
         return abs(self.first_deploy_time - current_time) <= self.fps_error
     
     def deploy_beat_line(self,current_time):
-        #self.beat_lines.append(BeatLine(current_time//self.song_mpb, self.given_fps, show_beat = False))
+        self.beat_lines.append(BeatLine(current_time//self.song_mpb, self.given_fps, show_beat = False))
         pass
 
     def distribute(self, nodes_on_screen, holds_on_screen, beat_lines):
