@@ -83,7 +83,7 @@ class Hold():
         elif self.line == 4:
             color = (14, 201, 105)
             x = 1260
-        pygame.draw.rect(screen, color, [x-50, max(self.y-self.length, info_length), self.size * 2, min(self.length, self.y-info_length)])
+        pygame.draw.rect(screen, color, [x-50, max(self.y-self.length, 200), self.size * 2, min(self.length, self.y-info_length)])
 
     def move(self, speed):
         increment = (speed*10/self.given_fps)
@@ -103,7 +103,7 @@ class Hold():
         else:
             return False
 
-def run_map(screen, clock, song_name, stage_speed, offset):
+def initialize_map(screen, clock, song_name, stage_speed, offset):
     score = [0]
     map_info = get_map(song_name)
     total_points = map_info[1]
@@ -115,6 +115,21 @@ def run_map(screen, clock, song_name, stage_speed, offset):
     beat_lines = []
     tiles_off_screen = []
 
+    # verifier = make verifier class to check when notes are hit
+    bar_pos = (1920 // 2, 200 // 4)
+    song_progress = 0
+    song_start_time = -1
+
+    #distributor = distributor class to distribute nodes
+    
+def run_map():
+    for tile in nodes_on_screen + holds_on_screen:
+        tile.move(stage_speed)
+    
+    for tile in tiles_off_screen:
+        tile.kill()
+    
+    #guide lines
     
 
 
