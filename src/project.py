@@ -78,12 +78,29 @@ class Distributor():
         self.dt = ((880 - 200)/self.speed)*100
         self.given_fps = given_fps
         self.fps_error = (1000//self.given_fps)
-        tile_request = []
-        for request in request_list:
+        self.request_list = request_list
+        self.tile_requests = []
+        
+    def read_tile_request(self):
+        for request in self.request_list:
             tile_pattern = request[0]
             beat_pos_of_current_request = int(request[1])
             nodes_to_append_at_current_request = []
             holds_to_append_at_current_request = []
+            if len(tile_pattern) != 4:
+                raise ValueError("Tile pattern is not 4 character string")
+            for i in range(4):
+                if tile_pattern[i] == '_':
+                    continue
+                tile_info = request[2 + i].split('/')
+                if tile_pattern[i] == 'N':
+                    node = Node(i + 1, int(tile_info[0]), self.given_fps, tile_info[1].strip())
+                    nodes_to_append_at_current_request.append(node)
+                elif tile_pattern[i] == 'H':
+                    length = int(tile_info[1]) * self.speed // 100
+                    hold = Hold(i + 1, int(tile_info[0]), length, self.given_fps, tile_info[2].strip())
+                    holds_to_append_at_current_request.append(hold)
+            self.tile_requests.append([beat_pos_of_current_request, nodes_to_append_at_current_request, holds_to_append_at_current_request])
 
     def draw(self, screen, screen_update = True):
         if self.line == 1:
