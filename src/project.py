@@ -2,6 +2,7 @@ import pygame
 import math
 from pygame import mixer
 from beat_map import *
+from map_test import *
 
 class Key():
     def __init__(self, x, y, color1, color2, key):
@@ -221,7 +222,8 @@ class Distributor():
     def node_not_deployed(self,node):
         pass
 
-def initialize_map(clock, song_name, offset):
+def initialize_map(song_name, offset, screen):
+    stage_speed = 50
     map = {'score' : [0],
     'map_info' : get_map(song_name),
     'total_points' : map['map_info'[1]],
@@ -236,9 +238,8 @@ def initialize_map(clock, song_name, offset):
     # verifier = make verifier class to check when notes are hit
     'bar_pos' : (1920 // 2, 200 // 4),
     'song_progress' : 0,
-    'song_start_time' : -1}
-
-    #distributor = distributor class to distribute nodes
+    'song_start_time' : -1,
+    'distributor' : Distributor(stage_speed, offset, screen, map['map_info'[5]], song_name, map['song_bpm'], map['game_fps'], beat_line_reqest = True)}
     return map
     
 def run_map(screen, map, stage_speed):
@@ -289,10 +290,10 @@ def main ():
             Key(860, 950, (171, 167, 242), (73, 69, 163), pygame.K_s),
             Key(1060, 950, (171, 232, 245), (67, 145, 161), pygame.K_k),
             Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_l)]
+    map = Map_Test()
     running = True
     # map_beats = load("speed_lvl", keys, screen)
     while running:
-
         for event in pygame.event.get():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
@@ -304,7 +305,7 @@ def main ():
                 key.draw(screen, 1)
             if not k[key.key]:
                 key.draw(screen, 2)
-            
+        #run_map(screen, initialize_map('map_test', 50, screen), 50)
         '''
         for beat in map_beats:
             x, y = beat

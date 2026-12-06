@@ -1,10 +1,10 @@
-
+from beat_map import *
 
 class Map_Test():
     def __init__(self):
-        self.song_name = 'test'
+        self.song_name = 'map_test'
 
-    def build_map(self,full_path):
+    def build_map(self):
 
         ##################################### fill in
         song_length = 8 * 1000
@@ -18,7 +18,7 @@ class Map_Test():
         song_offset = 500
         ####################################
 
-        with open("%s" % full_path, "w") as f:
+        with open(self.song_name + '.txt', "w") as f:
             f.write('%d,%d,%d,%d,%d\n' % (song_length, song_bpm, song_difficulty, number_of_nodes,recommended_fps))
 
             ################################## fill in

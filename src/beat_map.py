@@ -71,7 +71,7 @@ def update_map():
 
 
 def get_map_info(song_name):
-    path = song_name + 'txt'
+    path = song_name + '.txt'
     with open(path, "r") as map:
         lines = map.readlines()
         first_line = lines[0]
@@ -85,7 +85,7 @@ def get_map_info(song_name):
     return song_bpm, song_length, song_difficulty, total_points, recommended_fps
 
 def get_map(song_name):
-    path = song_name + 'txt'
+    path = song_name + '.txt'
     request = []
     with open(path, "r") as map:
         lines = map.readlines()
