@@ -70,6 +70,21 @@ class Hold():
         self.point = point
         self.this_judgement_pos = 950
 
+class Distributor():
+    def __init__(self, stage_speed, offset, screen, song_name, song_bpm, request_list, given_fps, beat_line_request = False):
+        self.screen = screen
+        self.speed = stage_speed
+        self.offset = offset
+        self.dt = ((880 - 200)/self.speed)*100
+        self.given_fps = given_fps
+        self.fps_error = (1000//self.given_fps)
+        tile_request = []
+        for request in request_list:
+            tile_pattern = request[0]
+            beat_pos_of_current_request = int(request[1])
+            nodes_to_append_at_current_request = []
+            holds_to_append_at_current_request = []
+
     def draw(self, screen, screen_update = True):
         if self.line == 1:
             color = (178, 30, 232)
