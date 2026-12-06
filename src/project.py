@@ -18,10 +18,10 @@ class Key():
 class Node():
     def __init__(self, line, point, given_fps):
         self.given_fps = given_fps
-        self.judgement_line = judgement_line
+        self.judgement_line = 950
         self.size = 50
         self.name = 'node'
-        self.y = node_spawning_y_pos
+        self.y = 200
         self.line = line
         self.point = point
 
@@ -38,7 +38,7 @@ class Node():
         elif self.line == 4:
             color = (14, 201, 105)
             x = 1260
-        pygame.draw.circle(screen, color, (x, self.y - self.size), self.size)
+        pygame.draw.circle(screen, color, (x, self.y), self.size)
 
     def move(self, speed):
         self.y += (speed*10/self.given_fps)
@@ -54,6 +54,21 @@ class Node():
             return True
         else:
             return False
+
+class Hold():
+    def __init__(self, line, point, length, given_fps):
+        self.given_fps = given_fps
+        self.judgement_line = 950
+        self.size = 50
+        self.name = 'hold'
+        self.y = 200
+        self.length = length
+        self.tail = self.y - self.length
+        self.holding = False
+        self.line = line
+        self.point = point
+        
+
 
 '''
 class Track():
@@ -87,10 +102,10 @@ def main ():
     resolution = (1920, 1080)
     screen = pygame.display.set_mode(resolution)
     pygame.FULLSCREEN
-    keys = [Key(660, 950, (178, 30, 232), (139, 73, 163), pygame.K_a),
-            Key(860, 950, (43, 34, 214), (73, 69, 163), pygame.K_s),
-            Key(1060, 950, (27, 191, 224), (67, 145, 161), pygame.K_k),
-            Key(1260, 950, (14, 201, 105), (60, 150, 104), pygame.K_l)]
+    keys = [Key(660, 950, (233, 193, 247), (139, 73, 163), pygame.K_a),
+            Key(860, 950, (171, 167, 242), (73, 69, 163), pygame.K_s),
+            Key(1060, 950, (171, 232, 245), (67, 145, 161), pygame.K_k),
+            Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_l)]
     running = True
     # map_beats = load("speed_lvl", keys, screen)
     while running:
