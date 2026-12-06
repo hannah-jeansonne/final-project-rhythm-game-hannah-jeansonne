@@ -67,7 +67,41 @@ class Hold():
         self.holding = False
         self.line = line
         self.point = point
-        
+        self.this_judgement_pos = 950
+
+    def draw(self, screen, screen_update = True):
+        if self.line == 1:
+            color = (178, 30, 232)
+            x = 660
+        elif self.line == 2:
+            color = (43, 34, 214)
+            x = 860
+        elif self.line == 3:
+            color = (27, 191, 224)
+            x = 1060
+        elif self.line == 4:
+            color = (14, 201, 105)
+            x = 1260
+        pygame.draw.rect(screen, color, [x-50, max(self.y-self.length, info_length), self.size * 2, min(self.length, self.y-info_length)])
+
+    def move(self, speed):
+        increment = (speed*10/self.given_fps)
+        self.y + increment
+        self.this_judgement_pos += increment
+        self.tail = self.y - self.length
+
+    def fix_loc(self, loc = None):
+        if loc:
+            self.y = loc
+        else:
+            self.y = self.judgement_line
+
+    def check_border(self):
+        if self.tail >= self.size:
+            return True
+        else:
+            return False
+
 
 
 '''
