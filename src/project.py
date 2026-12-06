@@ -70,6 +70,40 @@ class Hold():
         self.point = point
         self.this_judgement_pos = 950
 
+    def draw(self, screen, screen_update = True):
+        if self.line == 1:
+            color = (178, 30, 232)
+            x = 660
+        elif self.line == 2:
+            color = (43, 34, 214)
+            x = 860
+        elif self.line == 3:
+            color = (27, 191, 224)
+            x = 1060
+        elif self.line == 4:
+            color = (14, 201, 105)
+            x = 1260
+        pygame.draw.rect(screen, color, [x-50, max(self.y-self.length, 200), self.size * 2, min(self.length, self.y-200)])
+
+    def move(self, speed):
+        increment = (speed*10/self.given_fps)
+        self.y + increment
+        self.this_judgement_pos += increment
+        self.tail = self.y - self.length
+
+    def fix_loc(self, loc = None):
+        if loc:
+            self.y = loc
+        else:
+            self.y = self.judgement_line
+
+    def check_border(self):
+        if self.tail >= self.size:
+            return True
+        else:
+            return False
+
+
 class Distributor():
     def __init__(self, stage_speed, offset, screen, song_name, song_bpm, request_list, given_fps, beat_line_request = False):
         self.screen = screen
@@ -80,6 +114,18 @@ class Distributor():
         self.fps_error = (1000//self.given_fps)
         self.request_list = request_list
         self.tile_requests = []
+        self.beat_line_request = beat_line_request
+        self.beat_lines = []
+        self.song_mpb = ((1000 * 60 / song_bpm))
+        self.distributor_creation_time = pygame.time.get_ticks()
+        self.ready = False
+        self.first_request_deploy_time = - self.dt
+        first_request = self.tile_requests[0]
+        self.first_request_time_respect_to_music_start = int(first_request[0])
+        self.first_call = True
+        self.state_determined = False
+        self.music_started = False
+
         
     def read_tile_request(self):
         for request in self.request_list:
@@ -102,38 +148,56 @@ class Distributor():
                     holds_to_append_at_current_request.append(hold)
             self.tile_requests.append([beat_pos_of_current_request, nodes_to_append_at_current_request, holds_to_append_at_current_request])
 
-    def draw(self, screen, screen_update = True):
-        if self.line == 1:
-            color = (178, 30, 232)
-            x = 660
-        elif self.line == 2:
-            color = (43, 34, 214)
-            x = 860
-        elif self.line == 3:
-            color = (27, 191, 224)
-            x = 1060
-        elif self.line == 4:
-            color = (14, 201, 105)
-            x = 1260
-        pygame.draw.rect(screen, color, [x-50, max(self.y-self.length, 200), self.size * 2, min(self.length, self.y-info_length)])
+    def get_time(self):
+        time = pygame.time.get_ticks() - self.distributor_creation_time
+        return time
 
-    def move(self, speed):
-        increment = (speed*10/self.given_fps)
-        self.y + increment
-        self.this_judgement_pos += increment
-        self.tail = self.y - self.length
+    def deploy_time(self, current_time):
+        return abs(self.first_deploy_time - current_time) <= self.fps_error
+    
+    def deploy_beat_line(self,current_time):
+        #self.beat_lines.append(BeatLine(current_time//self.song_mpb, self.given_fps, show_beat = False))
+        pass
 
-    def fix_loc(self, loc = None):
-        if loc:
-            self.y = loc
-        else:
-            self.y = self.judgement_line
+    def distribute(self, nodes_on_screen, holds_on_screen, beat_lines):
+        current_time = self.get_time()
+        if self.first_call:
+            if current_time != 0:
+                self.distributor_creation_time = pygame.time.get_ticks()
+                current_time = 0
+                self.first_call = False
+        if self.beat_line_request and self.deploy_time(int(current_time % self.song_mpb), 0):
+            self.deploy_beat_line(current_time, beat_lines)
+        if not self.ready:
+            if not self.state_determined and current_time > -self.first_request_deploy_time:
+                self.state_determine = True
+                self.music_started = True
+            if current_time >= -self.first_request_deploy_time:
+                self.ready = True
+        current_time = current_time - (self.offset)
+        if not self.tile_requests == []:
+            current_request = self.tile_requests[0]
+            current_request_deploy_time = int(current_request[0])
+            if not self.deploy_time(current_request_deploy_time, current_time):
+                return
+            while self.deploy_time(current_request_deploy_time, current_time):
+                tile_pattern = current_request[0]
+                nodes_to_add = current_request[1]
+                holds_to_add = current_request[2]
+                for node in nodes_to_add:
+                    nodes_on_screen.append(node)
+                for hold in holds_to_add:
+                    holds_on_screen.append(hold)
+                self.tile_requests.remove(current_request)
+                if self.tile_requests == []:
+                    current_request = self.tile_requests[0]
+                    current_request_deploy_time = int(current_request[0]) - self.dt
 
-    def check_border(self):
-        if self.tail >= self.size:
-            return True
-        else:
-            return False
+    def near_passed_deploy_time(self, current_time):
+        return 0 <= current_time - self.first_request_deploy_time <= 50
+
+    def node_not_deployed(self,node):
+        pass
 
 def initialize_map(clock, song_name, offset):
     map = {'score' : [0],
