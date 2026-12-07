@@ -174,6 +174,13 @@ class Distributor():
                 current_request = self.tile_requests[0]
                 current_request_deploy_time = int(current_request[0]) - self.dt
 
+    def near_passed_deploy_time(self, current_time):
+        return 0 <= current_time - self.first_request_deploy_time <= 50
+
+    def node_not_deployed(self,node):
+        pass
+
+
 class Verifier():
     def __init__(self, screen, score, speed, bpm, given_fps):
         self.screen = screen
@@ -183,18 +190,63 @@ class Verifier():
         self.judgement_frames = given_fps//2
         self.judgement_highest_pos = int((self.judgement_frames)*0.7)
         self.judgement_shown = True
+        self.judgement_line = 950
         self.verification_show_time = 100
+        self.song_bpm = bpm
+        song_mpb = ((1000 * 60 // self.song_bpm))
+        self.half_bit_pixel_size = int(song_mpb*self.speed/100)/2
+        self.appropriate_bit_pixel_size = self.half_bit_pixel_size/2
+        self.hit_tolerance = self.appropriate_bit_pixel_size * 0.8
+        self.judgement_tolerance = self.appropriate_bit_pixel_size
 
+    def node_check(self, nodes_on_screen, events):
+        for node in nodes_on_screen:
+            if node.check_border() or self.check_pressed(node, events):
+                nodes_on_screen.remove(node)
+                self.verify_judgement_node(node)
+
+    def append_verification_tile(self, tile_verification):
+        self.tiles_to_verify.append(tile_verification)
+
+
+    def verify_judgement_node(self, node, enforce_Lost = False):
+        point = 0
+        result = ''
+        detail = ''
+        human_error = node.y - self.judgement_line
+        if self.judgement_shown:
+            detail = 'Early' if ((human_error) <= 0) else 'Late'
+        if abs(human_error) <= self.hit_tolerance:
+            result = "Good"
+            point = node.point*0.8
+        else:
+            result = "Lost"
+            point = 0
+        self.append_verification_tile([node, (result, detail), self.judgement_frames])
+        self.score += point
+
+    def check_pressed(self, node, events):
+        if  (events[pygame.K_a] and node.line == 1) or (events[pygame.K_s] and node.line == 2) or (
+            events[pygame.K_k] and node.line == 3) or (events[pygame.K_l] and node.line == 4):
+            if abs(node.y - self.judgement_line) <= self.judgement_tolerance:
+                return True
+
+    def calc_pos(self, note_stage):
+        return (max(self.judgement_highest_pos, note_stage) - self.judgement_highest_pos)
+        '''
+    def draw_judgement(self):
+        for i in range(len(self.tiles_to_verify)-1,-1,-1):
+            verification = self.tiles_to_verify[i]
+            if verification[2] <= 1:
+                self.tiles_to_verify.remove(verification)
+            else:
+                pass
+'''
     
 
-    def near_passed_deploy_time(self, current_time):
-        return 0 <= current_time - self.first_request_deploy_time <= 50
-
-    def node_not_deployed(self,node):
-        pass
 
 def initialize_map(song_name, offset, screen):
-    stage_speed = 50
+    stage_speed = 75
     map_info = get_map(song_name)
     request_list = map_info[1:]
     score = 0
@@ -203,12 +255,12 @@ def initialize_map(song_name, offset, screen):
     song_bpm = map_info[0][1]
     game_fps = map_info[0][4]
     
-    # verifier = make verifier class to check when notes are hit
+    verifier = Verifier(screen, score, stage_speed, int(song_bpm), int(game_fps))
     bar_pos = (1920 // 2, 200 // 4)
     song_progress = 0
     song_start_time = -1
     distributor = Distributor(stage_speed, offset, screen, int(song_bpm), request_list, int(game_fps), beat_line_request = True)
-    return distributor
+    return distributor, verifier
 
 
 def draw_tiles(screen, nodes_on_screen, stage_speed, dt):
@@ -237,7 +289,7 @@ def main ():
             Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_l)]
     map_builder_list = [Map_Test()]
     update_map(map_builder_list)
-    distributor = initialize_map('map_test', 100,screen)
+    distributor, verifier = initialize_map('map_test', 100,screen)
     tile_requests = distributor.read_tile_request()
     print(tile_requests)
     nodes_on_screen = []
@@ -306,9 +358,11 @@ def main ():
                  
     
         draw_tiles(screen, nodes_on_screen, 80, dt)
+
+        verifier.node_check(nodes_on_screen, k)
         pygame.display.flip()
         dt = clock.tick(12)
-    print(score)    
+    print((verifier.score*100)//1)    
     pygame.quit()
 
 
