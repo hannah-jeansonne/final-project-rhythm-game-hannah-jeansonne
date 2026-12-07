@@ -236,14 +236,22 @@ class Verifier():
         
 def end_screen(screen, resolution, score):
     x, y = resolution
-    font_size = 60
+    font_size = 90
+    score = round(score, 3)
     color = (255, 255, 255)
     pygame.draw.rect(screen, (109, 23, 143, 100), pygame.Rect(0,0,x,y))    
     font = pygame.font.SysFont("arial.tff", font_size)
+    top_message = font.render('Great job!', True, color)
     score_message = font.render(f'Score: {score}', True, color)
-    textRect = score_message.get_rect()
-    textRect.center = (x//2, y//2)
-    screen.blit(score_message, textRect)
+    bottom_message = font.render("Thanks for playing! Press 'Esc' to exit", True, color)
+    text = [top_message, score_message, bottom_message]
+    x = x // 2
+    y = (y//2) - 200
+    for items in text:
+        textRect = items.get_rect()
+        textRect.center = (x, y)
+        y += 300
+        screen.blit(items, textRect)
 
 
 def initialize_map(song_name, offset, screen):
