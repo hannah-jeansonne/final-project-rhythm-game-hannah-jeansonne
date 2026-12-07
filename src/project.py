@@ -143,8 +143,8 @@ class Distributor():
         self.distributor_creation_time = pygame.time.get_ticks()
         self.ready = False
         self.first_request_deploy_time = - self.dt
-        first_request = self.tile_requests[0]
-        self.first_request_time_respect_to_music_start = int(first_request[0])
+        self.first_request = []
+        self.first_request_time_respect_to_music_start = 0
         self.first_call = True
         self.state_determined = False
         self.music_started = False
@@ -170,17 +170,18 @@ class Distributor():
                     hold = Hold(i + 1, int(tile_info[0]), length, self.given_fps, tile_info[2].strip())
                     holds_to_append_at_current_request.append(hold)
             self.tile_requests.append([beat_pos_of_current_request, nodes_to_append_at_current_request, holds_to_append_at_current_request])
+            self.first_request = self.tile_requests[0]
+            self.first_request_time_respect_to_music_start = int(self.first_request[0])
 
     def get_time(self):
         time = pygame.time.get_ticks() - self.distributor_creation_time
         return time
 
-    def deploy_time(self, current_time):
-        return abs(self.first_deploy_time - current_time) <= self.fps_error
+    def deploy_time(self,first_deploy_time, current_time):
+        return abs(first_deploy_time - current_time) <= self.fps_error
     
-    def deploy_beat_line(self,current_time):
-        self.beat_lines.append(BeatLine(current_time//self.song_mpb, self.given_fps, show_beat = False))
-        pass
+    def deploy_beat_line(self, current_time, beat_lines):
+        beat_lines.append(BeatLine(current_time//self.song_mpb, self.given_fps, show_beat = False))
 
     def distribute(self, nodes_on_screen, holds_on_screen, beat_lines):
         current_time = self.get_time()
@@ -224,30 +225,33 @@ class Distributor():
 
 def initialize_map(song_name, offset, screen):
     stage_speed = 50
-    map = {'score' : [0],
-    'map_info' : get_map(song_name),
-    'total_points' : map['map_info'[1]],
-    'song_length' : map['map_info'[2]],
-    'song_bpm' : map['map_info'[3]],
-    'game_fps' : map['map_info'[4]],
-    'nodes_on_screen' : [],
-    'holds_on_screen' : [],
-    'beat_lines' : [],
-    'tiles_off_screen' : [],
+    map_info = get_map(song_name)
+    request_list = map_info[1:]
+    score = 0
+    total_points = map_info[0][0]
+    song_length = map_info[0][0]
+    song_bpm = map_info[0][1]
+    game_fps = map_info[0][4]
+    nodes_on_screen = []
+    holds_on_screen = []
+    beat_lines = []
+    tiles_off_screen = []
 
     # verifier = make verifier class to check when notes are hit
-    'bar_pos' : (1920 // 2, 200 // 4),
-    'song_progress' : 0,
-    'song_start_time' : -1,
-    'distributor' : Distributor(stage_speed, offset, screen, map['map_info'[5]], song_name, map['song_bpm'], map['game_fps'], beat_line_reqest = True)}
-    return map
+    bar_pos = (1920 // 2, 200 // 4)
+    song_progress = 0
+    song_start_time = -1
+    distributor = Distributor(stage_speed, offset, screen, int(song_bpm), request_list, int(game_fps), beat_line_request = True)
+    distributor.distribute(nodes_on_screen, holds_on_screen, beat_lines)
+    return nodes_on_screen, holds_on_screen, tiles_off_screen
     
-def run_map(screen, map, stage_speed):
-    for tile in map['nodes_on_screen'] + map['holds_on_screen']:
+def run_map(screen, tile_data, stage_speed):
+    nodes_on_screen, holds_on_screen, tiles_off_screen = tile_data
+    for tile in nodes_on_screen + holds_on_screen:
         tile.move(stage_speed)
         tile.draw(screen)
     
-    for tile in map['tiles_off_screen']:
+    for tile in tiles_off_screen:
         tile.kill()
     
     #guide lines
@@ -290,7 +294,8 @@ def main ():
             Key(860, 950, (171, 167, 242), (73, 69, 163), pygame.K_s),
             Key(1060, 950, (171, 232, 245), (67, 145, 161), pygame.K_k),
             Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_l)]
-    map = Map_Test()
+    map_builder_list = [Map_Test()]
+    update_map(map_builder_list)
     running = True
     # map_beats = load("speed_lvl", keys, screen)
     while running:
@@ -305,7 +310,7 @@ def main ():
                 key.draw(screen, 1)
             if not k[key.key]:
                 key.draw(screen, 2)
-        #run_map(screen, initialize_map('map_test', 50, screen), 50)
+        run_map(screen, initialize_map('map_test', 50, screen), 50)
         '''
         for beat in map_beats:
             x, y = beat

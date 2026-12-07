@@ -1,13 +1,13 @@
 import pygame
 import os, sys
-from map_test import *
+
 
 def invalid(statement):
     print(statement)
     raise ValueError
 
 def write_multi_tiles(pattern, beat_pos, info):
-    multi_tile_info = "%s,%d"%(pattern, beat_pos)
+    multi_tile_info = f"{pattern}, {beat_pos}"
     for i in range(4):
         tile_data = ','
         tile_info = info[i].split('/')
@@ -20,8 +20,11 @@ def write_multi_tiles(pattern, beat_pos, info):
         elif pattern[i] == 'H':
             if len(tile_info) == 2:
                 info[i] += '/'
+            tile_data += info[i]
         else:
             raise ValueError("Invalid pattern given")
+        multi_tile_info += tile_data
+    return multi_tile_info + '\n'
 
 def basic_strike(pos, line, point, special = ''):
     multi_line_pattern = ''
@@ -50,7 +53,7 @@ def basic_hold(pos, line, point, length, special = ''):
 
 
 update_map_flag = False
-map_builder_list = [Map_Test()]
+
 
 
 def write_map(song_name, instance):
@@ -60,13 +63,13 @@ def write_map(song_name, instance):
     if build_method:
         build_method(path)
     print("Map updated: %s"%song_name)
-
+'''
     if update_map_flag:
         for cb in map_builder_list:
             write_map(cb.song_name, cb)
-
-def update_map():
-    for cb in map_builder_list:
+'''
+def update_map(map_list):
+    for cb in map_list:
         write_map(cb.song_name, cb)
 
 
@@ -89,7 +92,7 @@ def get_map(song_name):
     request = []
     with open(path, "r") as map:
         lines = map.readlines()
-        lines = lines[1:]
+        lines = lines[:]
         for line in lines:
             line.rstrip()
             data = line.split(',')
