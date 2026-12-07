@@ -45,7 +45,7 @@ class Node():
         pygame.draw.circle(screen, color, (x, self.y), self.size)
 
     def move(self, speed, dt):
-        self.y += (speed*10/self.given_fps)
+        self.y += (speed*10/dt)
         self.age += dt
         if self.age > self.life:
             self.dead = True
@@ -179,6 +179,7 @@ class Distributor():
     def node_not_deployed(self,node):
         pass
 
+    
 
 class Verifier():
     def __init__(self, screen, score, speed, bpm, given_fps):
@@ -233,7 +234,16 @@ class Verifier():
     def calc_pos(self, note_stage):
         return (max(self.judgement_highest_pos, note_stage) - self.judgement_highest_pos)
         
-    
+def end_screen(screen, resolution, score):
+    x, y = resolution
+    font_size = 60
+    color = (255, 255, 255)
+    pygame.draw.rect(screen, (109, 23, 143, 100), pygame.Rect(0,0,x,y))    
+    font = pygame.font.SysFont("arial.tff", font_size)
+    score_message = font.render(f'Score: {score}', True, color)
+    textRect = score_message.get_rect()
+    textRect.center = (x//2, y//2)
+    screen.blit(score_message, textRect)
 
 
 def initialize_map(song_name, offset, screen):
@@ -325,13 +335,13 @@ def main ():
                     nodes_to_add = current_request[1]
                     
                     for node in nodes_to_add:
-                        nodes_on_screen.append(node)
-                                    
-                
+                        nodes_on_screen.append(node)        
             if song_time - distributor.offset >= current_request_deploy_time:
                 tile_requests.remove(current_request)
                  
-    
+        if tile_requests == []:
+            print(pygame.font.get_fonts())
+            end_screen(screen, resolution, verifier.score)
         draw_tiles(screen, nodes_on_screen, 75, dt)
 
         verifier.node_check(nodes_on_screen, k)
