@@ -28,16 +28,16 @@ class Map_Test():
             beat_pos += 1000
             f.write(pattern)
 
-            pattern = write_multi_tiles('H_NN', beat_pos, ['1/300','','1/','1/'])
+            pattern = write_multi_tiles('N_NN', beat_pos, ['1/300','','1/','1/'])
             beat_pos += 1000
             f.write(pattern)
 
-            pattern = write_multi_tiles('HHHH', beat_pos, ['1/300','1/300','1/300','1/300'])
+            pattern = write_multi_tiles('NNNN', beat_pos, ['1/300','1/300','1/300','1/300'])
             beat_pos += 1000
             f.write(pattern)
 
 
-            pattern = write_multi_tiles('HNHN', beat_pos, ['1/300','1/','1/300','1/'])
+            pattern = write_multi_tiles('NNNN', beat_pos, ['1/300','1/','1/300','1/'])
             beat_pos += 1000
             f.write(pattern)
 
@@ -58,7 +58,7 @@ class Map_Test():
             f.write(pattern)
 
 
-            pattern = write_multi_tiles('H___', beat_pos, ['1/1000','','',''])
+            pattern = write_multi_tiles('N___', beat_pos, ['1/1000','','',''])
             beat_pos += 1000
             f.write(pattern)
             ##################################

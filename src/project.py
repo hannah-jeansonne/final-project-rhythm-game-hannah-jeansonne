@@ -18,7 +18,7 @@ class Key():
             pygame.draw.circle(surface, self.color2, self.pos, 75)
 
 class Node():
-    def __init__(self, line, point, given_fps):
+    def __init__(self, line, point, given_fps, life = 500):
         self.given_fps = given_fps
         self.judgement_line = 950
         self.size = 50
@@ -26,6 +26,8 @@ class Node():
         self.y = 200
         self.line = line
         self.point = point
+        self.life = life
+        self.age = 0
 
     def draw(self, screen):
         if self.line == 1:
@@ -42,8 +44,11 @@ class Node():
             x = 1260
         pygame.draw.circle(screen, color, (x, self.y), self.size)
 
-    def move(self, speed):
+    def move(self, speed, dt):
         self.y += (speed*10/self.given_fps)
+        self.age += dt
+        if self.age > self.life:
+            self.dead = True
 
     def fix_loc(self, loc = None):
         if loc:
@@ -56,9 +61,9 @@ class Node():
             return True
         else:
             return False
-
+'''
 class Hold():
-    def __init__(self, line, point, length, given_fps):
+    def __init__(self, line, point, length, given_fps, life= 50):
         self.given_fps = given_fps
         self.judgement_line = 950
         self.size = 50
@@ -70,6 +75,8 @@ class Hold():
         self.line = line
         self.point = point
         self.this_judgement_pos = 950
+        self.life = life
+        self.age = 0
 
     def draw(self, screen, screen_update = True):
         if self.line == 1:
@@ -86,11 +93,14 @@ class Hold():
             x = 1260
         pygame.draw.rect(screen, color, [x-50, max(self.y-self.length, 200), self.size * 2, min(self.length, self.y-200)])
 
-    def move(self, speed):
+    def move(self, speed, dt):
         increment = (speed*10/self.given_fps)
         self.y + increment
         self.this_judgement_pos += increment
         self.tail = self.y - self.length
+        self.age += dt
+        if self.age > self.life:
+            self.dead = True
 
     def fix_loc(self, loc = None):
         if loc:
@@ -103,7 +113,7 @@ class Hold():
             return True
         else:
             return False
-
+'''
 class BeatLine():
     def __init__(self, current_beat_time, given_fps, show_beat = False):
         self.name = 'beat line'
@@ -167,10 +177,12 @@ class Distributor():
                 if tile_pattern[i] == 'N':
                     node = Node(i + 1, int(tile_info[0]), self.given_fps)
                     nodes_to_append_at_current_request.append(node)
+                    '''
                 elif tile_pattern[i] == 'H':
                     length = int(tile_info[1]) * self.speed // 100
                     hold = Hold(i + 1, int(tile_info[0]), length, self.given_fps)
                     holds_to_append_at_current_request.append(hold)
+                    '''
             self.tile_requests.append([beat_pos_of_current_request, nodes_to_append_at_current_request, holds_to_append_at_current_request])
             self.first_request = self.tile_requests[0]
             self.first_request_time_respect_to_music_start = int(self.first_request[0])
@@ -214,8 +226,10 @@ class Distributor():
                 holds_to_add = current_request[2]
                 for node in nodes_to_add:
                     nodes_on_screen.append(node)
+                    '''
                 for hold in holds_to_add:
                     holds_on_screen.append(hold)
+                    '''
                 self.tile_requests.remove(current_request)
                 if self.tile_requests == []:
                     break
@@ -288,10 +302,10 @@ def run_map(screen, distributor, stage_speed, current_time):
 
     #distributor.distribute(nodes_on_screen, holds_on_screen, beat_lines) 
 
-def draw_tiles(screen, nodes_on_screen, holds_on_screen, tiles_off_screen, stage_speed):
-    for tile in nodes_on_screen + holds_on_screen:
+def draw_tiles(screen, nodes_on_screen, tiles_off_screen, stage_speed, dt):
+    for tile in nodes_on_screen:
         tile.draw(screen)
-        tile.move(stage_speed)
+        tile.move(stage_speed, dt)
     
     for tile in tiles_off_screen:
         tile.move(stage_speed)
@@ -345,16 +359,32 @@ def main ():
     tile_requests = distributor.read_tile_request()
     print(tile_requests)
     nodes_on_screen = []
-    holds_on_screen = []
+    #holds_on_screen = []
     beat_lines = []
     tiles_off_screen = []
+    create_tiles = pygame.USEREVENT
     running = True
-    # map_beats = load("speed_lvl", keys, screen)
+    song_bpm = 162
+    mpb = ((1000 * 60 / song_bpm))
+    pygame.mixer.music.load("speed_lvl.mp3")
+    pygame.mixer.music.play()
+    pygame.mixer.music.set_endevent(pygame.K_ESCAPE)
     while running:
         for event in pygame.event.get():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
+                    '''
+                if event.type == create_tiles:
+                    nodes_to_add = current_request[1]
+                    #holds_to_add = current_request[2]
+                    for node in nodes_to_add:
+                        nodes_on_screen.append(node)
+                    #for hold in holds_to_add:
+                        #holds_on_screen.append(hold)
+                
+                    draw_tiles(screen, nodes_on_screen, tiles_off_screen, 75, dt)
+                    '''
         k = pygame.key.get_pressed()
         screen.fill((0, 0, 0))
         for key in keys:
@@ -368,22 +398,23 @@ def main ():
             current_request = tile_requests[0]
             current_request_deploy_time = int(current_request[0])
             if (current_request_deploy_time -100) <= song_time - distributor.offset:
-                deploy_buffer = abs(song_time - distributor.offset - current_request_deploy_time -100)
-                pygame.time.wait(deploy_buffer)
-                nodes_to_add = current_request[1]
-                holds_to_add = current_request[2]
-                for node in nodes_to_add:
-                    nodes_on_screen.append(node)
-                for hold in holds_to_add:
-                    holds_on_screen.append(hold)
+                deploy_buffer = int(abs(song_time - distributor.offset - current_request_deploy_time -100))
+                pygame.time.set_timer(create_tiles, deploy_buffer)
+                if event.type == create_tiles:
+                    nodes_to_add = current_request[1]
+                                    #holds_to_add = current_request[2]
+                    for node in nodes_to_add:
+                        nodes_on_screen.append(node)
+                                    #for hold in holds_to_add:
+                                        #holds_on_screen.append(hold)
+                
             if song_time - distributor.offset >= current_request_deploy_time:
                 tile_requests.remove(current_request)
-                if tile_requests == []:
-                    pygame.time.wait(5000)
-                    running = False
-                current_request = tile_requests[0]
-                current_request_deploy_time = int(current_request[0]) - distributor.dt
-        draw_tiles(screen, nodes_on_screen, holds_on_screen, tiles_off_screen, 50)
+                #if tile_requests == []:
+                    #pygame.time.wait(5000)
+                    #running = False  
+    
+        draw_tiles(screen, nodes_on_screen, tiles_off_screen, 75, dt)
         '''
         for beat in map_beats:
             x, y = beat
