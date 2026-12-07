@@ -2,7 +2,7 @@ import pygame
 import math
 from pygame import mixer
 from beat_map import *
-from map_test import *
+from speed_lvl import *
 
 class Key():
     def __init__(self, x, y, color1, color2, key):
@@ -276,9 +276,9 @@ def main ():
             Key(860, 950, (171, 167, 242), (73, 69, 163), pygame.K_s),
             Key(1060, 950, (171, 232, 245), (67, 145, 161), pygame.K_k),
             Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_l)]
-    map_builder_list = [Map_Test()]
+    map_builder_list = [Speed()]
     update_map(map_builder_list)
-    distributor, verifier = initialize_map('map_test', 1100,screen)
+    distributor, verifier = initialize_map('speed_lvl', 1100,screen)
     tile_requests = distributor.read_tile_request()
     print(tile_requests)
     nodes_on_screen = []
