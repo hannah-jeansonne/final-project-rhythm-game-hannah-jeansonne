@@ -226,8 +226,8 @@ class Verifier():
         self.score += point
 
     def check_pressed(self, node, events):
-        if  (events[pygame.K_a] and node.line == 1) or (events[pygame.K_s] and node.line == 2) or (
-            events[pygame.K_k] and node.line == 3) or (events[pygame.K_l] and node.line == 4):
+        if  (events[pygame.K_d] and node.line == 1) or (events[pygame.K_f] and node.line == 2) or (
+            events[pygame.K_j] and node.line == 3) or (events[pygame.K_k] and node.line == 4):
             if abs(node.y - self.judgement_line) <= self.judgement_tolerance:
                 return True
 
@@ -290,10 +290,10 @@ def main ():
     resolution = (1920, 1080)
     screen = pygame.display.set_mode(resolution)
     pygame.FULLSCREEN
-    keys = [Key(660, 950, (233, 193, 247), (139, 73, 163), pygame.K_a),
-            Key(860, 950, (171, 167, 242), (73, 69, 163), pygame.K_s),
-            Key(1060, 950, (171, 232, 245), (67, 145, 161), pygame.K_k),
-            Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_l)]
+    keys = [Key(660, 950, (233, 193, 247), (139, 73, 163), pygame.K_d),
+            Key(860, 950, (171, 167, 242), (73, 69, 163), pygame.K_f),
+            Key(1060, 950, (171, 232, 245), (67, 145, 161), pygame.K_j),
+            Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_k)]
     map_builder_list = [Speed()]
     update_map(map_builder_list)
     distributor, verifier = initialize_map('speed_lvl', 1100,screen)
