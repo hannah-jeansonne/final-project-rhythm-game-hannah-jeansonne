@@ -148,6 +148,7 @@ class Distributor():
         self.first_call = True
         self.state_determined = False
         self.music_started = False
+        self.read_tile_request()
 
         
     def read_tile_request(self):
@@ -163,15 +164,16 @@ class Distributor():
                     continue
                 tile_info = request[2 + i].split('/')
                 if tile_pattern[i] == 'N':
-                    node = Node(i + 1, int(tile_info[0]), self.given_fps, tile_info[1].strip())
+                    node = Node(i + 1, int(tile_info[0]), self.given_fps)
                     nodes_to_append_at_current_request.append(node)
                 elif tile_pattern[i] == 'H':
                     length = int(tile_info[1]) * self.speed // 100
-                    hold = Hold(i + 1, int(tile_info[0]), length, self.given_fps, tile_info[2].strip())
+                    hold = Hold(i + 1, int(tile_info[0]), length, self.given_fps)
                     holds_to_append_at_current_request.append(hold)
             self.tile_requests.append([beat_pos_of_current_request, nodes_to_append_at_current_request, holds_to_append_at_current_request])
             self.first_request = self.tile_requests[0]
             self.first_request_time_respect_to_music_start = int(self.first_request[0])
+            return self.tile_requests
 
     def get_time(self):
         time = pygame.time.get_ticks() - self.distributor_creation_time
@@ -214,8 +216,9 @@ class Distributor():
                     holds_on_screen.append(hold)
                 self.tile_requests.remove(current_request)
                 if self.tile_requests == []:
-                    current_request = self.tile_requests[0]
-                    current_request_deploy_time = int(current_request[0]) - self.dt
+                    break
+                current_request = self.tile_requests[0]
+                current_request_deploy_time = int(current_request[0]) - self.dt
 
     def near_passed_deploy_time(self, current_time):
         return 0 <= current_time - self.first_request_deploy_time <= 50
@@ -232,27 +235,64 @@ def initialize_map(song_name, offset, screen):
     song_length = map_info[0][0]
     song_bpm = map_info[0][1]
     game_fps = map_info[0][4]
-    nodes_on_screen = []
-    holds_on_screen = []
-    beat_lines = []
-    tiles_off_screen = []
-
+    
     # verifier = make verifier class to check when notes are hit
     bar_pos = (1920 // 2, 200 // 4)
     song_progress = 0
     song_start_time = -1
     distributor = Distributor(stage_speed, offset, screen, int(song_bpm), request_list, int(game_fps), beat_line_request = True)
-    distributor.distribute(nodes_on_screen, holds_on_screen, beat_lines)
-    return nodes_on_screen, holds_on_screen, tiles_off_screen
+    return distributor
     
-def run_map(screen, tile_data, stage_speed):
-    nodes_on_screen, holds_on_screen, tiles_off_screen = tile_data
+def run_map(screen, distributor, stage_speed, current_time):
+    tile_requests = distributor.read_tile_request()
+    first_request = tile_requests[0]
+    nodes_on_screen = []
+    holds_on_screen = []
+    beat_lines = []
+    tiles_off_screen = []
+
+    #if current_time != 0:
+        #distributor.distributor_creation_time = pygame.time.get_ticks()
+       # current_time = 0
+    #if distributor.beat_line_request and distributor.deploy_time(int(current_time % distributor.song_mpb), 0):
+        #distributor.deploy_beat_line(current_time, beat_lines)
+    #if not distributor.ready:
+        #if not distributor.state_determined and current_time > -distributor.first_request_deploy_time:
+            #distributor.state_determine = True
+            #distributor.music_started = True
+        #if current_time >= -distributor.first_request_deploy_time:
+           # distributor.ready = True
+    song_time = pygame.time.get_ticks()
+    current_time = abs(current_time - (distributor.offset) - song_time)
+    if not tile_requests == []:
+        current_request = tile_requests[0]
+        current_request_deploy_time = int(current_request[0])
+        #if not distributor.deploy_time(current_request_deploy_time, current_time):
+        #    return
+        #while distributor.deploy_time(current_request_deploy_time, current_time):
+        while current_request_deploy_time >= current_time:
+            tile_pattern = current_request[0]
+            nodes_to_add = current_request[1]
+            holds_to_add = current_request[2]
+            for node in nodes_to_add:
+                nodes_on_screen.append(node)
+            for hold in holds_to_add:
+                holds_on_screen.append(hold)
+            tile_requests.remove(current_request)
+            if tile_requests == []:
+                break
+            current_request = tile_requests[0]
+            current_request_deploy_time = int(current_request[0]) - distributor.dt
+
+    #distributor.distribute(nodes_on_screen, holds_on_screen, beat_lines) 
     for tile in nodes_on_screen + holds_on_screen:
-        tile.move(stage_speed)
         tile.draw(screen)
+        tile.move(stage_speed)
     
     for tile in tiles_off_screen:
-        tile.kill()
+        tile.move(stage_speed)
+
+    pygame.display.flip()
     
     #guide lines
     
@@ -296,6 +336,7 @@ def main ():
             Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_l)]
     map_builder_list = [Map_Test()]
     update_map(map_builder_list)
+    distributor = initialize_map('map_test',-50,screen)
     running = True
     # map_beats = load("speed_lvl", keys, screen)
     while running:
@@ -310,7 +351,8 @@ def main ():
                 key.draw(screen, 1)
             if not k[key.key]:
                 key.draw(screen, 2)
-        run_map(screen, initialize_map('map_test', 50, screen), 50)
+        current_time = pygame.time.get_ticks()
+        run_map(screen, distributor, 50, current_time)
         '''
         for beat in map_beats:
             x, y = beat
