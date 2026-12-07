@@ -174,6 +174,19 @@ class Distributor():
                 current_request = self.tile_requests[0]
                 current_request_deploy_time = int(current_request[0]) - self.dt
 
+class Verifier():
+    def __init__(self, screen, score, speed, bpm, given_fps):
+        self.screen = screen
+        self.speed = speed
+        self.score = score
+        self.tiles_to_verify = []
+        self.judgement_frames = given_fps//2
+        self.judgement_highest_pos = int((self.judgement_frames)*0.7)
+        self.judgement_shown = True
+        self.verification_show_time = 100
+
+    
+
     def near_passed_deploy_time(self, current_time):
         return 0 <= current_time - self.first_request_deploy_time <= 50
 
