@@ -57,7 +57,7 @@ class Node():
             self.y = self.judgement_line
 
     def check_border(self):
-        if self.y >= self.judgement_line:
+        if self.y >= 1920:
             return True
         else:
             return False
@@ -233,15 +233,7 @@ class Verifier():
 
     def calc_pos(self, note_stage):
         return (max(self.judgement_highest_pos, note_stage) - self.judgement_highest_pos)
-        '''
-    def draw_judgement(self):
-        for i in range(len(self.tiles_to_verify)-1,-1,-1):
-            verification = self.tiles_to_verify[i]
-            if verification[2] <= 1:
-                self.tiles_to_verify.remove(verification)
-            else:
-                pass
-'''
+        
     
 
 
@@ -289,7 +281,7 @@ def main ():
             Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_l)]
     map_builder_list = [Map_Test()]
     update_map(map_builder_list)
-    distributor, verifier = initialize_map('map_test', 100,screen)
+    distributor, verifier = initialize_map('map_test', 150,screen)
     tile_requests = distributor.read_tile_request()
     print(tile_requests)
     nodes_on_screen = []
