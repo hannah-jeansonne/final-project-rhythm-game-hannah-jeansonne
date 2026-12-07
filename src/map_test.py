@@ -45,26 +45,90 @@ class Map_Test():
             beat_pos += song_mpb
             f.write(pattern)
 
+            pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
+            beat_pos += song_mpb
+            f.write(pattern)
 
+            pattern = write_multi_tiles('___N', beat_pos, ['','','','1/'])
+            beat_pos += song_mpb
+            f.write(pattern)
+
+            pattern = write_multi_tiles('__N_', beat_pos, ['','','1/',''])
+            beat_pos += song_mpb
+            f.write(pattern)
+
+            pattern = write_multi_tiles('_N__', beat_pos, ['','1/','',''])
+            beat_pos += song_mpb
+            f.write(pattern)
 
             pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
             beat_pos += song_mpb
             f.write(pattern)
 
+            pattern = write_multi_tiles('_N__', beat_pos, ['','1/','',''])
+            beat_pos += song_mpb
+            f.write(pattern)
 
-            # pattern = write_multi_tiles('N___', beat_pos, ['1/','','',''])
-            # beat_pos += 1000
-            # f.write(pattern)
-
+            pattern = write_multi_tiles('__N_', beat_pos, ['','','1/',''])
+            beat_pos += song_mpb
+            f.write(pattern)
 
             pattern = write_multi_tiles('___N', beat_pos, ['','','','1/'])
             beat_pos += song_mpb
             f.write(pattern)
 
 
-            pattern = write_multi_tiles('N___', beat_pos, ['1/1000','','',''])
+            pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
+            beat_pos += song_mpb//3
+            f.write(pattern)
+
+            pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
+            beat_pos += 2 * song_mpb//3 + 1
+            f.write(pattern)
+
+            pattern = write_multi_tiles('N__N', beat_pos, ['1/','','','1/'])
             beat_pos += song_mpb
             f.write(pattern)
+
+            pattern = write_multi_tiles('_NN_', beat_pos, ['','1/','1/',''])
+            beat_pos += song_mpb
+            f.write(pattern)
+
+            pattern = write_multi_tiles('N__N', beat_pos, ['1/','','','1/'])
+            beat_pos += song_mpb
+            f.write(pattern)
+
+            pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
+            beat_pos += song_mpb//3
+            f.write(pattern)
+
+            pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
+            beat_pos += 2 * song_mpb//3 + 1
+            f.write(pattern)
+
+            pattern = write_multi_tiles('_N_N', beat_pos, ['','1/','','1/'])
+            beat_pos += song_mpb
+            f.write(pattern)
+
+            pattern = write_multi_tiles('N_N_', beat_pos, ['1/','','1/',''])
+            beat_pos += song_mpb
+            f.write(pattern)
+
+            pattern = write_multi_tiles('_N_N', beat_pos, ['','1/','','1/'])
+            beat_pos += song_mpb
+            f.write(pattern)
+
+            pattern = write_multi_tiles('____', beat_pos, ['','','',''])
+            beat_pos += song_mpb
+            f.write(pattern)
+
+            pattern = write_multi_tiles('____', beat_pos, ['','','',''])
+            beat_pos += song_mpb
+            f.write(pattern)
+
+            pattern = write_multi_tiles('____', beat_pos, ['','','',''])
+            beat_pos += song_mpb
+            f.write(pattern) 
             ##################################
 
 map = Map_Test()

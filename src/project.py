@@ -141,7 +141,7 @@ class Distributor():
     def deploy_beat_line(self, current_time, beat_lines):
         beat_lines.append(BeatLine(current_time//self.song_mpb, self.given_fps, show_beat = False))
 
-    def distribute(self, nodes_on_screen, holds_on_screen, beat_lines):
+    def distribute(self, nodes_on_screen, beat_lines):
         current_time = self.get_time()
         if self.first_call:
             if current_time != 0:
@@ -165,7 +165,6 @@ class Distributor():
             while self.deploy_time(current_request_deploy_time, current_time):
                 tile_pattern = current_request[0]
                 nodes_to_add = current_request[1]
-                holds_to_add = current_request[2]
                 for node in nodes_to_add:
                     nodes_on_screen.append(node)
                 self.tile_requests.remove(current_request)
@@ -242,16 +241,14 @@ def initialize_map(song_name, offset, screen):
     map_info = get_map(song_name)
     request_list = map_info[1:]
     score = 0
-    total_points = map_info[0][0]
-    song_length = map_info[0][0]
+   
     song_bpm = map_info[0][1]
     game_fps = map_info[0][4]
     
     verifier = Verifier(screen, score, stage_speed, int(song_bpm), int(game_fps))
-    bar_pos = (1920 // 2, 200 // 4)
-    song_progress = 0
-    song_start_time = -1
-    distributor = Distributor(stage_speed, offset, screen, int(song_bpm), request_list, int(game_fps), beat_line_request = True)
+
+    distributor = Distributor(stage_speed, offset, screen, int(song_bpm), 
+                              request_list, int(game_fps), beat_line_request = True)
     return distributor, verifier
 
 
@@ -281,7 +278,7 @@ def main ():
             Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_l)]
     map_builder_list = [Map_Test()]
     update_map(map_builder_list)
-    distributor, verifier = initialize_map('map_test', 150,screen)
+    distributor, verifier = initialize_map('map_test', 1100,screen)
     tile_requests = distributor.read_tile_request()
     print(tile_requests)
     nodes_on_screen = []
@@ -303,21 +300,6 @@ def main ():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
-                '''  
-                if event.type == create_tiles:
-                    if tile_requests != []:
-                        current_request = tile_requests[0]
-                        nodes_to_add = current_request[1]
-                        nodes_on_screen.append(nodes_to_add)
-                        tile_requests.remove(current_request)
-                        draw_tiles(screen, nodes_on_screen, 75, dt)
-                    
-                    #holds_to_add = current_request[2]
-                    for node in nodes_to_add:
-                        nodes_on_screen.append(node)
-                    #for hold in holds_to_add:
-                        #holds_on_screen.append(hold)
-                '''
                     
                     
         k = pygame.key.get_pressed()
@@ -337,7 +319,8 @@ def main ():
             current_request_deploy_time = int(current_request[0])
             if (current_request_deploy_time -100) <= song_time - distributor.offset:
                 deploy_buffer = int(abs(song_time - distributor.offset - current_request_deploy_time -100))
-                pygame.time.set_timer(create_tiles, deploy_buffer)
+                if nodes_on_screen == []:
+                    pygame.time.set_timer(create_tiles, deploy_buffer)
                 if event.type == create_tiles:
                     nodes_to_add = current_request[1]
                     
@@ -349,7 +332,7 @@ def main ():
                 tile_requests.remove(current_request)
                  
     
-        draw_tiles(screen, nodes_on_screen, 80, dt)
+        draw_tiles(screen, nodes_on_screen, 75, dt)
 
         verifier.node_check(nodes_on_screen, k)
         pygame.display.flip()
