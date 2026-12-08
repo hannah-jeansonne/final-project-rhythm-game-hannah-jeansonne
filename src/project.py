@@ -18,7 +18,7 @@ class Key():
             pygame.draw.circle(surface, self.color2, self.pos, 75)
 
 class Node():
-    def __init__(self, line, point, given_fps, life = 500):
+    def __init__(self, line, point, given_fps, life = 200):
         self.given_fps = given_fps
         self.judgement_line = 950
         self.size = 50
@@ -45,16 +45,10 @@ class Node():
         pygame.draw.circle(screen, color, (x, self.y), self.size)
 
     def move(self, speed, dt):
-        self.y += (speed*10/dt)
+        self.y += (speed *dt)
         self.age += dt
         if self.age > self.life:
             self.dead = True
-
-    def fix_loc(self, loc = None):
-        if loc:
-            self.y = loc
-        else:
-            self.y = self.judgement_line
 
     def check_border(self):
         if self.y >= 1920:
@@ -115,7 +109,6 @@ class Distributor():
             tile_pattern = request[0]
             beat_pos_of_current_request = int(request[1])
             nodes_to_append_at_current_request = []
-            holds_to_append_at_current_request = []
             if len(tile_pattern) != 4:
                 raise ValueError("Tile pattern is not 4 character string")
             for i in range(4):
@@ -125,10 +118,10 @@ class Distributor():
                 if tile_pattern[i] == 'N':
                     node = Node(i + 1, int(tile_info[0]), self.given_fps)
                     nodes_to_append_at_current_request.append(node)
-            self.tile_requests.append([beat_pos_of_current_request, nodes_to_append_at_current_request, holds_to_append_at_current_request])
-            self.first_request = self.tile_requests[0]
-            self.first_request_time_respect_to_music_start = int(self.first_request[0])
-            print(self.tile_requests)
+            self.tile_requests.append([beat_pos_of_current_request, nodes_to_append_at_current_request])
+        self.first_request = self.tile_requests[0]
+        self.first_request_time_respect_to_music_start = int(self.first_request[0])
+        print(self.tile_requests)
         return self.tile_requests
 
     def get_time(self):
@@ -175,9 +168,6 @@ class Distributor():
 
     def near_passed_deploy_time(self, current_time):
         return 0 <= current_time - self.first_request_deploy_time <= 50
-
-    def node_not_deployed(self,node):
-        pass
 
     
 
@@ -240,7 +230,7 @@ def end_screen(screen, resolution, score):
     score = round(score, 3)
     color = (255, 255, 255)
     pygame.draw.rect(screen, (109, 23, 143, 100), pygame.Rect(0,0,x,y))    
-    font = pygame.font.SysFont("arial.tff", font_size)
+    font = pygame.font.SysFont("arial", font_size)
     top_message = font.render('Great job!', True, color)
     score_message = font.render(f'Score: {score}', True, color)
     bottom_message = font.render("Thanks for playing! Press 'Esc' to exit", True, color)
@@ -296,13 +286,10 @@ def main ():
             Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_k)]
     map_builder_list = [Speed()]
     update_map(map_builder_list)
-    distributor, verifier = initialize_map('speed_lvl', 1100,screen)
+    distributor, verifier = initialize_map('speed_lvl', 3500,screen)
     tile_requests = distributor.read_tile_request()
     print(tile_requests)
     nodes_on_screen = []
-    #holds_on_screen = []
-    beat_lines = []
-    tiles_off_screen = []
     create_tiles = pygame.USEREVENT
     running = True
     score = 0
@@ -321,7 +308,6 @@ def main ():
                     
                     
         k = pygame.key.get_pressed()
-        pygame.mixer.music.set_endevent(pygame.K_ESCAPE)
         screen.fill((0, 0, 0))
         for key in keys:
             if k[key.key]:
@@ -329,32 +315,30 @@ def main ():
             if not k[key.key]:
                 key.draw(screen, 2)
                 
-        song_time = abs(start_time - pygame.time.get_ticks())
-        print(song_time)
+        song_time = abs(song_start - pygame.time.get_ticks())
         
         if not tile_requests == []:
             current_request = tile_requests[0]
             current_request_deploy_time = int(current_request[0])
-            if (current_request_deploy_time -100) <= song_time - distributor.offset:
-                deploy_buffer = int(abs(song_time - distributor.offset - current_request_deploy_time -100))
-                if nodes_on_screen == []:
-                    pygame.time.set_timer(create_tiles, deploy_buffer)
-                if event.type == create_tiles:
-                    nodes_to_add = current_request[1]
+            if (current_request_deploy_time -100) <= song_time - distributor.offset and song_time - distributor.offset <= current_request_deploy_time:
+                #deploy_buffer = int(abs(song_time - distributor.offset - (current_request_deploy_time -100)))
+                #if nodes_on_screen == []:
+                    #pygame.time.set_timer(create_tiles, deploy_buffer)
+                #if event.type == create_tiles:
+                nodes_to_add = current_request[1]
                     
-                    for node in nodes_to_add:
-                        nodes_on_screen.append(node)        
+                for node in nodes_to_add:
+                    nodes_on_screen.append(node)       
             if song_time - distributor.offset >= current_request_deploy_time:
                 tile_requests.remove(current_request)
                  
         if tile_requests == []:
-            print(pygame.font.get_fonts())
             end_screen(screen, resolution, verifier.score)
-        draw_tiles(screen, nodes_on_screen, 75, dt)
+        draw_tiles(screen, nodes_on_screen, 0.5, dt)
 
         verifier.node_check(nodes_on_screen, k)
         pygame.display.flip()
-        dt = clock.tick(12)
+        dt = clock.tick(24)
     print((verifier.score*100)//1)    
     pygame.quit()
 

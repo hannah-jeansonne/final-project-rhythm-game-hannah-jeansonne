@@ -24,9 +24,9 @@ class Speed():
             ################################## fill in
             beat_pos = song_offset
 
-            pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb
-            f.write(pattern)
+            #pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
+            #beat_pos += song_mpb
+            #f.write(pattern)
 
             pattern = write_multi_tiles('N___', beat_pos, ['1/','1/','1/','1/'])
             beat_pos += song_mpb

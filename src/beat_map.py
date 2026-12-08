@@ -22,22 +22,7 @@ def write_multi_tiles(pattern, beat_pos, info):
         multi_tile_info += tile_data
     return multi_tile_info + '\n'
 
-def basic_strike(pos, line, point, special = ''):
-    multi_line_pattern = ''
-    info = []
-    for i in range(1, 5):
-        if i == line:
-            multi_line_pattern += 'N'
-            info.append('%d/%s'%(point, special))
-        else:
-            multi_line_pattern += '_'
-
-    return write_multi_tiles(multi_line_pattern, pos, info)
-
-
 update_map_flag = False
-
-
 
 def write_map(song_name, instance):
     path = song_name + '.txt'
