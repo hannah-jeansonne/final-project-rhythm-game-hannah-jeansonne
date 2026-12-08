@@ -100,7 +100,6 @@ class Distributor():
         self.first_call = True
         self.state_determined = False
         self.music_started = False
-        self.read_tile_request()
 
         
     def read_tile_request(self):
@@ -184,7 +183,7 @@ class Verifier():
         song_mpb = ((1000 * 60 // self.song_bpm))
         self.half_bit_pixel_size = int(song_mpb*self.speed/100)/2
         self.appropriate_bit_pixel_size = self.half_bit_pixel_size/2
-        self.hit_tolerance = self.appropriate_bit_pixel_size * 0.8
+        self.hit_tolerance = self.appropriate_bit_pixel_size * 0.2
         self.judgement_tolerance = self.appropriate_bit_pixel_size
 
     def node_check(self, nodes_on_screen, events):
@@ -281,7 +280,8 @@ def main ():
     tile_requests = distributor.read_tile_request()
     nodes_on_screen = []
     running = True
-    score = 0
+    end_delay = 5500
+    final_deploy_time = tile_requests[-1][0]
     song_bpm = 162
     mpb = int(((1000 * 60 / song_bpm)))
     pygame.mixer.music.load("speed_lvl.mp3")
@@ -310,14 +310,10 @@ def main ():
             current_request_deploy_time = int(current_request[0])
             if (current_request_deploy_time -100) <= song_time - distributor.offset and song_time - distributor.offset <= current_request_deploy_time:
                 nodes_to_add = current_request[1] 
-                print(f'adding {len(nodes_to_add)} nodes')
                 for node in nodes_to_add:
                     nodes_on_screen.append(node)       
-            #if song_time - distributor.offset >= current_request_deploy_time:
                 tile_requests.remove(current_request)
-                print('pop')
-        #print(f' current {tile_requests}')
-        else:
+        if tile_requests == [] and song_time >= final_deploy_time + end_delay:
             end_screen(screen, resolution, verifier.score)
         draw_tiles(screen, nodes_on_screen, 0.5, dt)
         verifier.node_check(nodes_on_screen, k)
