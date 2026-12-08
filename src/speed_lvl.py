@@ -151,35 +151,35 @@ class Speed():
             f.write(pattern)
 
             pattern = write_multi_tiles('N___', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2
+            beat_pos += song_mpb//4
             f.write(pattern)
 
             pattern = write_multi_tiles('_N__', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2 +1
+            beat_pos += song_mpb//4 
             f.write(pattern)
 
             pattern = write_multi_tiles('__N_', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2
+            beat_pos += song_mpb//4
             f.write(pattern)
 
             pattern = write_multi_tiles('___N', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2 +1
+            beat_pos += song_mpb//4 +1
             f.write(pattern)
 
             pattern = write_multi_tiles('___N', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2 +1
+            beat_pos += song_mpb//4
             f.write(pattern)
 
             pattern = write_multi_tiles('__N_', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2
+            beat_pos += song_mpb//4
             f.write(pattern)
 
             pattern = write_multi_tiles('_N__', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2 +1
+            beat_pos += song_mpb//4
             f.write(pattern)
 
             pattern = write_multi_tiles('N___', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2
+            beat_pos += song_mpb//4 + 1
             f.write(pattern)
 
             pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
@@ -369,5 +369,4 @@ class Speed():
 
             ##################################
 
-map = Speed()
-print(map)
+

@@ -30,7 +30,6 @@ def write_map(song_name, instance):
     build_method = getattr(instance, instance.__class__.build_map.__name__)
     if build_method:
         build_method(path)
-    print("Map updated: %s"%song_name)
 
 def update_map(map_list):
     for cb in map_list:

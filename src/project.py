@@ -104,7 +104,6 @@ class Distributor():
 
         
     def read_tile_request(self):
-        print(self.request_list)
         for request in self.request_list:
             tile_pattern = request[0]
             beat_pos_of_current_request = int(request[1])
@@ -121,7 +120,6 @@ class Distributor():
             self.tile_requests.append([beat_pos_of_current_request, nodes_to_append_at_current_request])
         self.first_request = self.tile_requests[0]
         self.first_request_time_respect_to_music_start = int(self.first_request[0])
-        print(self.tile_requests)
         return self.tile_requests
 
     def get_time(self):
@@ -249,12 +247,9 @@ def initialize_map(song_name, offset, screen):
     map_info = get_map(song_name)
     request_list = map_info[1:]
     score = 0
-   
     song_bpm = map_info[0][1]
     game_fps = map_info[0][4]
-    
     verifier = Verifier(screen, score, stage_speed, int(song_bpm), int(game_fps))
-
     distributor = Distributor(stage_speed, offset, screen, int(song_bpm), 
                               request_list, int(game_fps), beat_line_request = True)
     return distributor, verifier
@@ -265,17 +260,13 @@ def draw_tiles(screen, nodes_on_screen, stage_speed, dt):
         tile.draw(screen)
         tile.move(stage_speed, dt)
     
-
-
-
-        
+   
 
 def main ():
     pygame.init()
     mixer.init()
     pygame.display.set_caption("Rhythm Game")
     clock = pygame.time.Clock()
-    start_time = pygame.time.get_ticks()
     dt = 0
     resolution = (1920, 1080)
     screen = pygame.display.set_mode(resolution)
@@ -288,9 +279,7 @@ def main ():
     update_map(map_builder_list)
     distributor, verifier = initialize_map('speed_lvl', 3500,screen)
     tile_requests = distributor.read_tile_request()
-    print(tile_requests)
     nodes_on_screen = []
-    create_tiles = pygame.USEREVENT
     running = True
     score = 0
     song_bpm = 162
@@ -316,30 +305,21 @@ def main ():
                 key.draw(screen, 2)
                 
         song_time = abs(song_start - pygame.time.get_ticks())
-        
         if not tile_requests == []:
             current_request = tile_requests[0]
             current_request_deploy_time = int(current_request[0])
             if (current_request_deploy_time -100) <= song_time - distributor.offset and song_time - distributor.offset <= current_request_deploy_time:
-                #deploy_buffer = int(abs(song_time - distributor.offset - (current_request_deploy_time -100)))
-                #if nodes_on_screen == []:
-                    #pygame.time.set_timer(create_tiles, deploy_buffer)
-                #if event.type == create_tiles:
-                nodes_to_add = current_request[1]
-                    
+                nodes_to_add = current_request[1] 
                 for node in nodes_to_add:
                     nodes_on_screen.append(node)       
             if song_time - distributor.offset >= current_request_deploy_time:
                 tile_requests.remove(current_request)
-                 
         if tile_requests == []:
             end_screen(screen, resolution, verifier.score)
         draw_tiles(screen, nodes_on_screen, 0.5, dt)
-
         verifier.node_check(nodes_on_screen, k)
         pygame.display.flip()
-        dt = clock.tick(24)
-    print((verifier.score*100)//1)    
+        dt = clock.tick(24)  
     pygame.quit()
 
 
