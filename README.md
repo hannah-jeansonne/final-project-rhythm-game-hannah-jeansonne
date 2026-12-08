@@ -2,7 +2,7 @@
 Final project for ANGM 2305
 
 ## Demo
-Demo Video: 
+Demo Video: https://youtu.be/oqrZ5SyiqPA
 
 ## GitHub Repository
 GitHub Repo: https://github.com/hannah-jeansonne/final-project-rhythm-game-hannah-jeansonne.git
