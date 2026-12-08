@@ -22,7 +22,7 @@ class Speed():
             f.write('%d,%d,%d,%d,%d\n' % (song_length, song_bpm, song_difficulty, number_of_nodes,recommended_fps))
 
             ################################## fill in
-            beat_pos = song_offset
+            beat_pos = 0
 
             #pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
             #beat_pos += song_mpb
@@ -351,21 +351,26 @@ class Speed():
             f.write(pattern)
 
             pattern = write_multi_tiles('N___', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2
+            beat_pos += song_mpb//4
             f.write(pattern)
 
             pattern = write_multi_tiles('_N__', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2 + 1
+            beat_pos += song_mpb//4
             f.write(pattern)
 
             pattern = write_multi_tiles('__N_', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2
+            beat_pos += song_mpb//4
             f.write(pattern)
 
 
             pattern = write_multi_tiles('___N', beat_pos, ['1/','1/','1/','1/'])
-            beat_pos += song_mpb//2 + 1
+            beat_pos += song_mpb//4
             f.write(pattern)
+
+            pattern = write_multi_tiles('NNNN', beat_pos, ['1/','1/','1/','1/'])
+            beat_pos += song_mpb//4
+            f.write(pattern)
+
 
             ##################################
 

@@ -277,7 +277,7 @@ def main ():
             Key(1260, 950, (182, 250, 216), (60, 150, 104), pygame.K_k)]
     map_builder_list = [Speed()]
     update_map(map_builder_list)
-    distributor, verifier = initialize_map('speed_lvl', 3500,screen)
+    distributor, verifier = initialize_map('speed_lvl', 3300,screen)
     tile_requests = distributor.read_tile_request()
     nodes_on_screen = []
     running = True
@@ -301,7 +301,7 @@ def main ():
         for key in keys:
             if k[key.key]:
                 key.draw(screen, 1)
-            if not k[key.key]:
+            else:
                 key.draw(screen, 2)
                 
         song_time = abs(song_start - pygame.time.get_ticks())
@@ -310,11 +310,14 @@ def main ():
             current_request_deploy_time = int(current_request[0])
             if (current_request_deploy_time -100) <= song_time - distributor.offset and song_time - distributor.offset <= current_request_deploy_time:
                 nodes_to_add = current_request[1] 
+                print(f'adding {len(nodes_to_add)} nodes')
                 for node in nodes_to_add:
                     nodes_on_screen.append(node)       
-            if song_time - distributor.offset >= current_request_deploy_time:
+            #if song_time - distributor.offset >= current_request_deploy_time:
                 tile_requests.remove(current_request)
-        if tile_requests == []:
+                print('pop')
+        #print(f' current {tile_requests}')
+        else:
             end_screen(screen, resolution, verifier.score)
         draw_tiles(screen, nodes_on_screen, 0.5, dt)
         verifier.node_check(nodes_on_screen, k)
